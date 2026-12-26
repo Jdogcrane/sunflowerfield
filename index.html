@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a1536" />
+  <title>Sunflower Field</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Subtle SVG filter for authentic torn/deckled cream paper edge -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="deckle-edge" x="-6%" y="-6%" width="112%" height="112%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.032 0.045" numOctaves="4" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="7" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="paper-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="11" result="grain" />
+        <feColorMatrix type="matrix" values="
+          0 0 0 0 0.56
+          0 0 0 0 0.46
+          0 0 0 0 0.30
+          0 0 0 0.08 0" in="grain" />
+      </filter>
+      <filter id="scene-grain" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" seed="17" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <main id="app" role="application" aria-label="Interactive twilight sunflower field">
+    <canvas id="scene"></canvas>
+
+    <!-- Delicate organic canvas/film grain unifying 3D scene & vellum note card -->
+    <div id="painter-grain" aria-hidden="true"></div>
+
+    <!-- Soft ambient dim / twilight vignette triggered when a sunflower is picked -->
+    <div id="focus-vignette" aria-hidden="true"></div>
+
+    <!-- Subtle full-screen dismissal hit target when note is visible -->
+    <div id="note-backdrop" aria-hidden="true">
+      <article id="compliment-note" class="note-card" role="dialog" aria-live="polite" aria-label="A compliment note">
+        <div class="note-paper" aria-hidden="true">
+          <div class="note-paper-grain"></div>
+          <div class="note-paper-edges"></div>
+        </div>
+
+        <div class="note-content">
+          <!-- Delicate botanical sunflower illustration matching the reference card mark -->
+          <svg class="note-sunflower" viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Stem -->
+            <path d="M40 52 C39.5 68, 41 82, 39.5 96" stroke="#7d6e47" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <!-- Left leaf -->
+            <path d="M39.8 78 C31 74, 24 72, 18 76 C22 83, 30 84, 39.8 78 Z" fill="#dcd29c" stroke="#7d6e47" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M39.8 78 C33 77.5, 26 77, 21 76.5" stroke="#8e7f52" stroke-width="0.9" fill="none"/>
+            <!-- Right leaf -->
+            <path d="M40.3 73 C49 67, 57 65, 62 69 C59 76, 51 78, 40.3 73 Z" fill="#dfd59f" stroke="#7d6e47" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M40.3 73 C47 71.5, 53 70.5, 59 69.5" stroke="#8e7f52" stroke-width="0.9" fill="none"/>
+            <!-- Back petal ring -->
+            <g fill="#f0c85c" stroke="#996d27" stroke-width="0.9" stroke-linejoin="round">
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(0 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(25.7 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(51.4 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(77.1 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(102.8 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(128.5 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(154.2 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(180 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(205.7 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(231.4 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(257.1 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(282.8 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(308.5 40 30) translate(0 -15)"/>
+              <ellipse cx="40" cy="30" rx="3.8" ry="12" transform="rotate(334.2 40 30) translate(0 -15)"/>
+            </g>
+            <!-- Front petal ring -->
+            <g fill="#f6d66d" stroke="#8a5f20" stroke-width="0.9" stroke-linejoin="round">
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(12.8 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(38.5 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(64.2 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(90 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(115.7 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(141.4 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(167.1 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(192.8 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(218.5 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(244.2 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(270 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(295.7 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(321.4 40 30) translate(0 -14)"/>
+              <ellipse cx="40" cy="30" rx="3.3" ry="11" transform="rotate(347.1 40 30) translate(0 -14)"/>
+            </g>
+            <!-- Seed disc -->
+            <circle cx="40" cy="30" r="10.2" fill="#b48640" stroke="#6d471d" stroke-width="1.2"/>
+            <circle cx="40" cy="30" r="7.2" fill="#8b612b" opacity="0.65"/>
+            <g fill="#573915" opacity="0.65">
+              <circle cx="37" cy="27" r="0.9"/><circle cx="41" cy="25" r="0.9"/><circle cx="44" cy="28" r="0.9"/>
+              <circle cx="35" cy="31" r="0.9"/><circle cx="39" cy="30" r="0.9"/><circle cx="43" cy="32" r="0.9"/>
+              <circle cx="38" cy="34" r="0.9"/><circle cx="42" cy="35" r="0.9"/><circle cx="40" cy="28" r="0.8"/>
+            </g>
+          </svg>
+
+          <p id="note-text" class="note-text"></p>
+          <p class="note-dismiss-hint">Tap anywhere to return to the field</p>
+        </div>
+      </article>
+    </div>
+
+    <!-- Minimal HUD -->
+    <div id="hud-hint" class="hud-hint">Tap a sunflower to pick it</div>
+    <div id="hud-counter" class="hud-counter" aria-live="polite"></div>
+  </main>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
